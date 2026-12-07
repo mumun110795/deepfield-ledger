@@ -27,12 +27,18 @@ export function repriceRoute(G) {
   return plotRoute(G, G.route.tx, G.route.ty, G.route.label, G.route.fromLabel);
 }
 
-/** The computing headline banner: the route's arithmetic, live from the ledger. */
-export function navBannerText(G) {
+/** The computing headline banner, two lines: the arithmetic itself is the focal
+ *  line (big type), the route context sits underneath in small type. Same
+ *  figures as the old single line — distance × burn rate = fuel cost, reserve
+ *  on arrival — only the layout changed. */
+export function navBannerLines(G) {
   const r = G.route;
-  if (!r) return 'NAV ▸ no route plotted — click a world to compute a route';
+  if (!r) return { focal: 'NAV ▸ no route plotted — click a world to compute a route', context: '' };
   const rateText = r.rate >= 0.03 ? r.rate.toFixed(3) : r.rate.toFixed(4);
-  return `NAV ▸ ${r.fromLabel} → ${r.label} — remaining ${r.px} px × ${rateText} = ${fmtFuel(r.cost)} FUEL · ETA ${r.eta} SOL${r.eta > 1 ? 'S' : ''} · reserve on arrival ${fmtFuel(r.reserve)} (${r.pct}%)`;
+  return {
+    focal: `${r.px} px × ${rateText} = ${fmtFuel(r.cost)} FUEL · RESERVE ${fmtFuel(r.reserve)} (${r.pct}%)`,
+    context: `NAV ▸ ${r.fromLabel} → ${r.label} · ETA ${r.eta} SOL${r.eta > 1 ? 'S' : ''}`,
+  };
 }
 
 export function drawRoute(G) {

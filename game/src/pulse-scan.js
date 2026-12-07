@@ -2,7 +2,7 @@
 // site inside its radius reports back with type, distance and yield (or hazard).
 import { SITES, dist } from './star-chart.js';
 import { SCAN_COST, SCAN_RADIUS } from './fuel-ledger.js';
-import { addLog } from './discovery-log.js';
+import { addLog, wrapLines } from './discovery-log.js';
 
 export function createScan() {
   return { active: false, radius: 0, max: SCAN_RADIUS, revealed: new Set(), justRevealed: [] };
@@ -17,6 +17,7 @@ export function fireScan(G) {
   }
   ledger.fuel -= SCAN_COST;
   ledger.fuelBurned += SCAN_COST;
+  ledger.fuelScan += SCAN_COST;
   const scan = G.scan;
   scan.active = true;
   scan.radius = 0;
@@ -63,14 +64,29 @@ export function drawScan(G) {
   // revealed-site labels, each with type, distance and yield (or hazard)
   ctx.font = 'bold 15px system-ui, sans-serif';
   ctx.textAlign = 'left';
+  // the discovery card's rect (scan frame): a site label must never run
+  // under it — the Shards label used to lose "hull risk" to the card edge.
+  // The height is the card's real height (same wrap as drawDiscovery), not
+  // a hardcoded 130: with the card at y=480 the Shards label at y=609-633
+  // clears the card's real bottom (591) and must not flip left into
+  // Cryovane's world label.
+  const card = G.discovery ? (G.discoveryPos || { x: 700, y: 300, w: 420 }) : null;
+  const cardH = card ? 34 + wrapLines(ctx, G.discovery.body, card.w - 28, '15px system-ui, sans-serif').length * 21 + 14 : 130;
+  const cardRect = card ? { x: card.x, y: card.y, w: card.w, h: cardH } : null;
   for (const site of SITES) {
     if (!scan.revealed.has(site.id)) continue;
     const d = Math.round(dist(G.ship.x, G.ship.y, site.x, site.y));
     const label = `${site.name} — ${d} px — ${site.gain}`;
-    const lx = Math.min(site.x + 16, 1270 - ctx.measureText(label).width);
-    const ly = site.y - 14;
-    ctx.fillStyle = 'rgba(5, 10, 22, 0.88)';
     const w = ctx.measureText(label).width + 14;
+    // 16 px clear of the right canvas edge (the Derelict label used to sit
+    // flush against it)
+    let lx = Math.min(site.x + 16, 1264 - w);
+    const ly = site.y - 14;
+    // flip to the left of the marker when the label would run under the card
+    if (cardRect && lx + w > cardRect.x && ly + 7 > cardRect.y && ly - 17 < cardRect.y + cardRect.h) {
+      lx = Math.max(8, site.x - 16 - w);
+    }
+    ctx.fillStyle = 'rgba(5, 10, 22, 0.88)';
     ctx.fillRect(lx - 7, ly - 17, w, 24);
     ctx.strokeStyle = site.kind === 'hazard' ? '#ff6b5e' : '#7ee7ff';
     ctx.lineWidth = 1.5;

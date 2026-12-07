@@ -107,7 +107,7 @@ export function drawStormLabel(G) {
   ctx.strokeStyle = '#d658ff';
   ctx.lineWidth = 2;
   ctx.fillRect(x, y, w, 96);
-  ctx.strokeRect(x, y, 340, 96);
+  ctx.strokeRect(x, y, w, 96);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f2c6ff';
   ctx.font = 'bold 15px system-ui, sans-serif';

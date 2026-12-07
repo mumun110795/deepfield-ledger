@@ -20,7 +20,7 @@ export const WORLDS = [
   { id: 'auric',     name: 'AURIC DEEP',  kind: 'golden gas giant',  x: 1011, y: 219, r: 105, yield: 'magnetosphere shelter',    yieldCr: 0,   yieldCargo: null },
   { id: 'kestrel',   name: 'KESTREL PRIME', kind: 'ringed gas giant', x: 342, y: 350, r: 120, yield: 'home port · repairs',       yieldCr: 0,   yieldCargo: null },
   { id: 'thaleia',   name: 'THALEIA',     kind: 'green moon',        x: 780,  y: 326, r: 30,  yield: 'bio samples',              yieldCr: 160, yieldCargo: 'bio samples' },
-  { id: 'vesk',      name: 'VESK HOLLOW', kind: 'purple crystal',    x: 1184, y: 419, r: 62,  yield: 'relic fragments ×2 + 180 cr data', yieldCr: 180, yieldCargo: 'relic fragment ×2' },
+  { id: 'vesk',      name: 'VESK HOLLOW', kind: 'purple crystal',    x: 1184, y: 419, r: 62,  yield: 'relic fragments ×2 (90 cr each) + 180 cr data', yieldCr: 180, yieldCargo: 'relic fragment ×2' },
   { id: 'cryovane',  name: 'CRYOVANE',    kind: 'ice',               x: 134,  y: 562, r: 42,  yield: 'fuel cell',                yieldCr: 0,   yieldCargo: 'fuel cell' },
   { id: 'emberfall', name: 'EMBERFALL',   kind: 'lava',              x: 525,  y: 678, r: 78,  yield: 'magma cores',              yieldCr: 200, yieldCargo: 'magma cores' },
   { id: 'gloam',     name: 'GLOAM',       kind: 'grey cratered moon', x: 1010, y: 544, r: 42, yield: 'survey data',              yieldCr: 150, yieldCargo: 'survey data' },

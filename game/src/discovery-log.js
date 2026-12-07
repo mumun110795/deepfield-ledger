@@ -18,22 +18,39 @@ export function drawLog(G) {
   const ctx = G.ctx;
   const entries = G.log.slice(0, 4);
   if (entries.length === 0) return;
+  // Narrow (420 px) and wrapped: the old 560 px width buried Emberfall's
+  // lava planet under the panel. Long entries wrap to a second line; the
+  // panel grows to fit, capped at 6 lines so it never reaches Cryovane.
   const x = 16;
-  const y = 800 - 16 - entries.length * 22 - 30;
+  const w = 420;
+  const font = '13px system-ui, sans-serif';
+  // Whole entries only, capped at 5 lines: a 6th line would push the panel
+  // top to y=634, 1 px from Cryovane's label. The oldest entry is dropped
+  // whole (never mid-word) — in the damage frame it is the SOL 12 strike,
+  // which the hull panel already itemises.
+  const lines = [];
+  for (const entry of entries) {
+    const wrapped = wrapLines(ctx, entry, w - 24, font);
+    if (lines.length + wrapped.length > 5) break;
+    for (const line of wrapped) lines.push(line);
+  }
+  const shown = lines;
+  const h = 30 + shown.length * 20;
+  const y = 800 - 16 - h;
   ctx.save();
   ctx.fillStyle = 'rgba(5, 10, 22, 0.82)';
   ctx.strokeStyle = 'rgba(140, 190, 255, 0.55)';
   ctx.lineWidth = 1.5;
-  ctx.fillRect(x, y, 560, entries.length * 22 + 30);
-  ctx.strokeRect(x, y, 560, entries.length * 22 + 30);
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeRect(x, y, w, h);
   ctx.fillStyle = '#8fb8ff';
   ctx.font = 'bold 15px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('EXPEDITION LOG', x + 12, y + 20);
-  ctx.font = '14px system-ui, sans-serif';
+  ctx.font = font;
   ctx.fillStyle = '#e8f1ff';
-  entries.forEach((line, i) => {
-    ctx.fillText(line, x + 12, y + 42 + i * 22);
+  shown.forEach((line, i) => {
+    ctx.fillText(line, x + 12, y + 40 + i * 20);
   });
   ctx.restore();
 }

@@ -2,7 +2,7 @@
 // with light borders so every figure stays readable when the frame is shrunk.
 import { WORLDS } from './star-chart.js';
 import { fmtFuel, fmtCredits } from './fuel-ledger.js';
-import { navBannerText } from './nav-computer.js';
+import { navBannerLines } from './nav-computer.js';
 
 /** Dark translucent panel with a light border. */
 export function panel(ctx, x, y, w, h, border) {
@@ -15,33 +15,41 @@ export function panel(ctx, x, y, w, h, border) {
   ctx.restore();
 }
 
-/** Top strip: title left, resource figures right, computing nav banner beneath. */
+/** Top strip: big title left, resource figures right, computing nav banner
+ *  beneath — the arithmetic itself is the focal line in big type, so the
+ *  number twist still reads when the frame is shrunk to a thumbnail. */
 export function drawTopStrip(G) {
   const ctx = G.ctx;
   const L = G.ledger;
-  panel(ctx, 0, 0, 1280, 92);
+  panel(ctx, 0, 0, 1280, 104);
   ctx.save();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 20px system-ui, sans-serif';
-  ctx.fillText('DEEPFIELD LEDGER', 16, 26);
+  ctx.font = 'bold 28px system-ui, sans-serif';
+  ctx.fillText('DEEPFIELD LEDGER', 16, 34);
   ctx.font = '13px system-ui, sans-serif';
   ctx.fillStyle = '#8fb8ff';
-  ctx.fillText('Sector Deepfield · survey run', 16, 47);
+  ctx.fillText('Sector Deepfield · survey run', 16, 56);
   // resource figures
   ctx.textAlign = 'right';
   ctx.font = 'bold 17px system-ui, sans-serif';
   ctx.fillStyle = '#ffffff';
   const res = `FUEL ${fmtFuel(L.fuel)}  ·  SOL ${L.sol}/${L.solMax}  ·  CR ${fmtCredits(L.credits)}  ·  CARGO ${L.cargo.length}/${L.cargoMax}  ·  HULL ${L.hull}%`;
-  ctx.fillText(res, 1264, 26);
+  ctx.fillText(res, 1264, 34);
   ctx.font = '13px system-ui, sans-serif';
   ctx.fillStyle = L.fuel < 12 ? '#ffb3ac' : '#8fb8ff';
-  ctx.fillText(`burn ${L.burnRate.toFixed(4)} fuel/px${L.relicDiscount ? ' · relic discount −15%' : ''} · parts ${L.parts}`, 1264, 47);
-  // computing banner: the nav arithmetic, one line, live from the ledger
+  ctx.fillText(`burn ${L.burnRate.toFixed(4)} fuel/px${L.relicDiscount ? ' · relic discount −15%' : ''} · parts ${L.parts}`, 1264, 56);
+  // computing banner: the nav arithmetic as the focal line, route context below
+  const banner = navBannerLines(G);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#7ee7ff';
-  ctx.font = 'bold 15px system-ui, sans-serif';
-  ctx.fillText(navBannerText(G), 640, 76);
+  ctx.font = 'bold 22px system-ui, sans-serif';
+  ctx.fillText(banner.focal, 640, 80);
+  if (banner.context) {
+    ctx.fillStyle = '#8fb8ff';
+    ctx.font = '13px system-ui, sans-serif';
+    ctx.fillText(banner.context, 640, 98);
+  }
   ctx.restore();
 }
 
@@ -61,13 +69,17 @@ export function drawWorldLabels(G) {
     ctx.arc(w.x, w.y, w.r + 8, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    // name label above the planet — except Cryovane, whose label sits below
-    // it (its above-slot is where the hull panel goes in the damage frame)
+    // name label above the planet — except Cryovane and Ondine, whose labels
+    // sit below it: Cryovane's above-slot is where the hull panel goes in the
+    // damage frame, and Ondine's planet rises behind the top strip, so its
+    // above-label would merge with the strip at thumbnail scale
     const label = `${w.name}${surveyed ? ' ✓' : claimed ? ' ◆ VANCE' : ''}`;
     ctx.font = 'bold 15px system-ui, sans-serif';
     const tw = ctx.measureText(label).width;
     const lx = Math.max(8, Math.min(w.x - tw / 2, 1280 - tw - 8));
-    const ly = w.id === 'cryovane' ? w.y + w.r + 24 : Math.max(112, w.y - w.r - 10);
+    // label floor 126: the label's dark backing must clear the 104 px top
+    // strip (backing top = ly − 17, so ly − 17 ≥ 109)
+    const ly = w.id === 'cryovane' || w.id === 'ondine' ? w.y + w.r + 24 : Math.max(126, w.y - w.r - 10);
     ctx.fillStyle = 'rgba(5, 10, 22, 0.8)';
     ctx.fillRect(lx - 6, ly - 17, tw + 12, 22);
     ctx.fillStyle = surveyed ? '#7ee7ff' : claimed ? '#ff8c42' : '#ffffff';
@@ -76,14 +88,16 @@ export function drawWorldLabels(G) {
   ctx.restore();
 }
 
-/** Cargo manifest panel (shown when the hold is non-empty). */
+/** Cargo manifest panel (shown when the hold is non-empty). Sized to its
+ *  content (~210 px): the old 560 px width buried Gloam's moon under the
+ *  panel in the damage frame, and even 240 px still touches its label. */
 export function drawCargoManifest(G) {
   const ctx = G.ctx;
   const L = G.ledger;
   if (L.cargo.length === 0) return;
   const x = 704;
   const y = 470;
-  const w = 560;
+  const w = 210;
   const h = 34 + L.cargo.length * 22 + 14;
   panel(ctx, x, y, w, h);
   ctx.save();

@@ -28,7 +28,11 @@ export function stageShot(G, name) {
 
   if (name === 'cover') {
     // Frame 1 — peak jeopardy, mid-burn between worlds, storm closing, dilemma open.
-    L.sol = 14; L.fuel = 43.0; L.credits = 1240;
+    // Fuel walk: 60.0 start − 8.3 leg L1 − 2.0 scan (SOL 9) = 49.7 at SOL 9;
+    // − 1.7 flown of L2 = 48.0 at the cache (SOL 13); cache +22.0, tank capped
+    // at 60.0 (−10.0 wasted); − 4.2 more of L2 = 55.8. L2 flown by SOL 14: 5.9.
+    // Credits: Rustmere 120 + Ondine 140 + Thaleia 160 = 420 (no starting balance).
+    L.sol = 14; L.fuel = 55.8; L.credits = 420;
     L.cargo = ['bio samples', 'ice core sample', 'star charts'];
     L.hull = 86; L.parts = 2; L.burnRate = 0.0255; L.relicDiscount = true;
     G.ship.x = 760; G.ship.y = 250; G.ship.vx = 0; G.ship.vy = 0;
@@ -47,15 +51,17 @@ export function stageShot(G, name) {
     openDilemma(G, siteById('derelict'));
     G.log = [
       'SOL 14 — storm front on bearing 060',
-      'SOL 13 — fuel cache drained +22.0',
-      'SOL 12 — ice core sample logged at Ondine',
+      'SOL 13 — fuel cache drained +22.0 (48.0 → 60.0, −10.0 wasted)',
+      'SOL 12 — micrometeorite strike −6 hull',
+      'SOL 6 — belt scrape at The Shards −8 hull',
     ];
     return;
   }
 
   if (name === 'scan') {
     // Frame 2 — the scan answers: four sites revealed, relic recalibrates the nav.
-    L.sol = 9; L.fuel = 38.5; L.credits = 860;
+    // Fuel: 60.0 start − 8.3 leg L1 − 2.0 scan = 49.7. Credits: Rustmere 120 + Ondine 140 = 260.
+    L.sol = 9; L.fuel = 49.7; L.credits = 260;
     L.cargo = ['ice core sample', 'star charts'];
     L.hull = 100; L.parts = 2; L.burnRate = 0.0255; L.relicDiscount = true;
     G.ship.x = 480; G.ship.y = 330; G.ship.vx = 0; G.ship.vy = 0;
@@ -64,7 +70,7 @@ export function stageShot(G, name) {
     G.ship.trail = [];
     G.scan = { active: true, radius: 300, max: 340, revealed: new Set(['derelict', 'cache', 'relic', 'shards']), justRevealed: [] };
     L.sitesLogged = 4;
-    plotRoute(G, 1184, 419, 'VESK HOLLOW', 'KESTREL PRIME');
+    plotRoute(G, 1184, 419, 'VESK HOLLOW', 'ONDINE');
     G.storm.active = false;
     G.surveyed = new Set(['ondine', 'rustmere']);
     G.rivalClaimed = new Set(['gloam', 'emberfall', 'auric']);
@@ -79,16 +85,21 @@ export function stageShot(G, name) {
       'SOL 9 — FUEL CACHE — 238 px — +22 fuel',
     ];
     G.showScanHeader = true;
-    // discovery card in the lower-right clear space: it must not cover the
-    // revealed-site labels (cache at (700,420), derelict at (790,450)).
-    G.discoveryPos = { x: 900, y: 560, w: 360 };
+    // discovery card in the middle clear space: at y=560 Emberfall's world
+    // label backing (drawn after the card) covered the title's "D"; at y=480
+    // the title clears it, and the card clears the revealed-site labels
+    // (cache at (700,420), derelict at (790,450)) and Gloam's moon.
+    G.discoveryPos = { x: 580, y: 480, w: 360 };
     return;
   }
 
   if (name === 'damage') {
     // Frame 3 — systems: surveying Vesk Hollow at 68%, hull itemised with causes.
-    L.sol = 22; L.fuel = 25.8; L.credits = 1420;
-    L.cargo = ['relic fragment', 'relic fragment', 'ice core sample', 'star charts', 'fuel cell'];
+    // Fuel: 55.8 (SOL 14) − 11.6 rest of L2 − 10.1 L3 − 3.6 detour − 17.0 L4 + 22.0 fuel cell = 35.5.
+    // Credits: 420 + 340 derelict + 180 Vesk data = 940. Cargo 6/6: all five survey yields
+    // (Vesk ×2 as one entry) + the derelict's relic fragment.
+    L.sol = 22; L.fuel = 35.5; L.credits = 940;
+    L.cargo = ['ice core sample', 'star charts', 'bio samples', 'relic fragment', 'fuel cell', 'relic fragment ×2'];
     L.hull = 62; L.parts = 2; L.burnRate = 0.0255; L.relicDiscount = true;
     G.ship.x = 1120; G.ship.y = 470; G.ship.vx = 0; G.ship.vy = 0;
     G.ship.angle = Math.atan2(419 - 470, 1184 - 1120);
@@ -107,8 +118,8 @@ export function stageShot(G, name) {
     G.safeLane = true;
     G.log = [
       'SOL 22 — hull −24 — ion storm graze (shear band at 40 px)',
-      'SOL 21 — diverted to Mercy of Tides — relic fragment aboard',
-      'SOL 20 — fuel cell logged at Cryovane',
+      'SOL 20 — fuel cell logged at Cryovane +22.0',
+      'SOL 16 — diverted to Mercy of Tides — relic fragment aboard',
       'SOL 12 — hull −6 — micrometeorite strike',
     ];
     return;
@@ -116,16 +127,20 @@ export function stageShot(G, name) {
 
   if (name === 'ledger') {
     // Frame 4 — the receipt: every line is shown arithmetic, plus the next run.
-    L.sol = 26; L.fuel = 15.2; L.fuelBurned = 66.8; L.fuelCached = 22.0;
-    L.credits = 1950; L.dataSold = 1420; L.relicCredits = 680; L.repairSpent = 150;
-    L.worldsSurveyed = 5; L.sitesLogged = 14; L.discoveries = 6;
-    L.hull = 88; L.hullBeforeRepair = 62; L.parts = 0;
+    // FUEL: 60.0 − burned 66.1 (legs 60.5 + scan 2.0 + detour 3.6) + caches 44.0 − cap waste 10.0 = 27.9.
+    // CREDITS: data 940 (surveys 600 + derelict 340) + relics 180 (Vesk ×2 @ 90) − repairs 150 = 970.
+    // SOL: F3 SOL 22 → survey done SOL 22, repairs at Kestrel SOL 23, Vance took Kestrel SOL 25, ledger SOL 26.
+    L.sol = 26; L.fuel = 27.9; L.fuelBurned = 66.1; L.fuelCached = 44.0;
+    L.fuelWasted = 10.0; L.fuelScan = 2.0; L.fuelDetour = 3.6;
+    L.credits = 970; L.dataSold = 940; L.dataSurveys = 600; L.dataDerelict = 340; L.relicCredits = 180; L.repairSpent = 150;
+    L.worldsSurveyed = 5; L.sitesLogged = 4; L.discoveries = 1;
+    L.hull = 88; L.hullBeforeRepair = 62; L.repairedSol = 23; L.parts = 0;
     L.legs = [
-      { from: 'KESTREL PRIME', to: 'ONDINE', cost: 21.5 },
+      { from: 'KESTREL PRIME', to: 'ONDINE', cost: 8.3 },
       { from: 'ONDINE', to: 'VESK HOLLOW', cost: 17.5 },
-      { from: 'VESK HOLLOW', to: 'MERCY OF TIDES', cost: 11.6 },
-      { from: 'MERCY OF TIDES', to: 'CRYOVANE', cost: 5.6 },
-      { from: 'CRYOVANE', to: 'KESTREL PRIME', cost: 10.6 },
+      { from: 'VESK HOLLOW', to: 'MERCY OF TIDES', cost: 10.1 },
+      { from: 'MERCY OF TIDES', to: 'CRYOVANE', cost: 17.0 },
+      { from: 'CRYOVANE', to: 'KESTREL PRIME', cost: 7.6 },
     ];
     G.screen = 'ledger';
     G.rival.claimed = 4;
@@ -138,15 +153,20 @@ export function stageShot(G, name) {
   stageShot(G, 'cover');
 }
 
-/** The scan frame's header: what the pulse cost and what answered. */
+/** The scan frame's header: what the pulse cost, what answered, and the
+ *  next move. Two lines, so the bottom-right is a panel with content in it
+ *  instead of a thin strip with empty space around it. */
 export function drawScanHeader(G) {
   const ctx = G.ctx;
-  panel(ctx, 704, 700, 560, 30, '#7ee7ff');
+  panel(ctx, 704, 690, 560, 84, '#7ee7ff');
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#d9f6ff';
   ctx.font = 'bold 15px system-ui, sans-serif';
-  ctx.fillText('PULSE SCAN — radius 340 px · cost 2.0 fuel · 4 sites answering', 984, 720);
+  ctx.fillText('PULSE SCAN — radius 340 px · cost 2.0 fuel · 4 sites answering', 984, 716);
+  ctx.fillStyle = '#b8ff9e';
+  ctx.font = '14px system-ui, sans-serif';
+  ctx.fillText('NEXT — survey VESK HOLLOW: relic fragments ×2 + 180 cr data', 984, 744);
   ctx.restore();
 }
 

@@ -51,7 +51,7 @@ export function arrivedAt(ship, world) {
   return dist(ship.x, ship.y, world.x, world.y) <= world.r + 26;
 }
 
-export function drawShip(ctx, ship, time) {
+export function drawShip(ctx, ship, time, below) {
   // drift trail
   ctx.save();
   ctx.strokeStyle = 'rgba(120, 200, 255, 0.45)';
@@ -106,7 +106,12 @@ export function drawShip(ctx, ship, time) {
   ctx.fill();
   ctx.restore();
 
-  // ship tag above the ship, so it never covers a world label below it
+  // ship tag above the ship, so it never covers a world label below it —
+  // unless the ship is right against its survey target, in which case the
+  // tag flips below it (above it would sit on the target's crystal). The
+  // below-offset is 44 px so the tag clears Gloam's label in the damage
+  // frame, where the ship parks just right of it.
+  const tagY = below ? ship.y + 44 : ship.y - 30;
   ctx.save();
   ctx.font = 'bold 13px system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -114,7 +119,7 @@ export function drawShip(ctx, ship, time) {
   ctx.strokeStyle = 'rgba(5, 8, 18, 0.85)';
   ctx.lineWidth = 3;
   const label = 'S.V. LEDGER';
-  ctx.strokeText(label, ship.x, ship.y - 30);
-  ctx.fillText(label, ship.x, ship.y - 30);
+  ctx.strokeText(label, ship.x, tagY);
+  ctx.fillText(label, ship.x, tagY);
   ctx.restore();
 }

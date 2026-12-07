@@ -3,7 +3,7 @@
 // fuel by distance, scan for sites, survey worlds, dodge the ion storm, beat
 // Rho Vance to the best finds — and balance the expedition ledger.
 import { WORLDS, worldById, siteById, dist, beltRocks, mulberry32 } from './star-chart.js';
-import { createLedger, addFuel, addCredits, addCargo, applyRelicDiscount } from './fuel-ledger.js';
+import { createLedger, addFuel, addCredits, addCargo, applyRelicDiscount, RELIC_FRAGMENT_PRICE } from './fuel-ledger.js';
 import { createShip, thrustShip, stepShip, arrivedAt, drawShip } from './ship-flight.js';
 import { plotRoute, drawRoute } from './nav-computer.js';
 import { createScan, fireScan, stepScan, drawScan } from './pulse-scan.js';
@@ -240,7 +240,7 @@ function completeSurvey(G) {
     addFuel(L, 22.0);
     addLog(G, 'fuel cell recovered +22.0');
   }
-  if (world.id === 'vesk') addCredits(L, 180, 'relic');
+  if (world.id === 'vesk') addCredits(L, 2 * RELIC_FRAGMENT_PRICE, 'relic'); // relic fragments ×2 @ 90 cr
   addLog(G, `surveyed ${world.name} — ${world.yield}`);
   G.surveyTarget = null;
   G.surveyProgress = 0;
@@ -301,10 +301,16 @@ function render(G) {
   // world labels and the ship draw last (before the HUD chrome) so a panel
   // never hides a world's name or the ship itself
   drawWorldLabels(G);
-  drawShip(ctx, G.ship, G.time);
+  // the ship tag flips below the ship when it is right against its survey
+  // target — above it would sit on the target world's crystal
+  const tagBelow = G.surveyTarget
+    && dist(G.ship.x, G.ship.y, G.surveyTarget.x, G.surveyTarget.y) < G.surveyTarget.r + 40;
+  drawShip(ctx, G.ship, G.time, tagBelow);
   drawTopStrip(G);
   drawLog(G);
-  if (G.shot === null) drawHints(G);
+  // the control hints hide while the dilemma panel is open: the panel moved
+  // to the bottom of the frame, where the hints line would run across it
+  if (G.shot === null && !G.dilemma) drawHints(G);
 }
 
 // ---------- boot ----------

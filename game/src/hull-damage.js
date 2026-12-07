@@ -32,6 +32,7 @@ export function repairShip(G) {
   }
   ledger.parts -= 2;
   if (ledger.hullBeforeRepair === undefined) ledger.hullBeforeRepair = ledger.hull;
+  ledger.repairedSol = ledger.sol;
   ledger.hull = Math.min(100, ledger.hull + 26);
   ledger.credits -= 150;
   ledger.repairSpent += 150;

@@ -45,10 +45,12 @@ export function drawRival(G) {
   ctx.stroke();
   ctx.restore();
 
-  // rival chip: face + name + written intent (short enough to fit the chip)
+  // rival chip: face + name + written intent (short enough to fit the chip).
+  // It sits 50 px above the rival ship so it clears Auric Deep's label,
+  // which the old 64 px offset let it touch.
   const label = `RHO VANCE · Vance Cartel · claimed ${rival.claimed}/9 · racing you to ${target ? target.name : '—'}`;
   const x = Math.max(16, Math.min(rival.x - 190, 1280 - 560));
-  const y = Math.max(48, rival.y - 64);
+  const y = Math.max(48, rival.y - 50);
   ctx.save();
   ctx.fillStyle = 'rgba(34, 12, 2, 0.9)';
   ctx.strokeStyle = '#ff8c42';
