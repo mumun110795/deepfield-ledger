@@ -61,9 +61,10 @@ export function stageShot(G, name) {
   if (name === 'scan') {
     // Frame 2 — the scan answers: four sites revealed, relic recalibrates the nav.
     // Fuel: 60.0 start − 8.3 leg L1 − 2.0 scan = 49.7. Credits: Rustmere 120 + Ondine 140 = 260.
+    // Hull: 100 − 8 belt scrape SOL 6 = 92 (SOL 12 −6 → 86 at SOL 14, SOL 22 −24 → 62 at SOL 22).
     L.sol = 9; L.fuel = 49.7; L.credits = 260;
     L.cargo = ['ice core sample', 'star charts'];
-    L.hull = 100; L.parts = 2; L.burnRate = 0.0255; L.relicDiscount = true;
+    L.hull = 92; L.parts = 2; L.burnRate = 0.0255; L.relicDiscount = true;
     G.ship.x = 480; G.ship.y = 330; G.ship.vx = 0; G.ship.vy = 0;
     G.ship.angle = Math.atan2(350 - 330, 342 - 480);
     G.ship.thrusting = false;
